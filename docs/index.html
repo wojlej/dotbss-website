@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>.bss: firmware, IoT i projektowanie PCB | DOTBSS</title>
+  <meta name="description" content="Tworzymy systemy wbudowane: piszemy firmware dla STM32, nRF52/nRF91 i ESP32, łączymy urządzenia przez LTE-M, NB-IoT, GSM i BLE oraz projektujemy płytki PCB. Od prototypu po wsparcie produkcji.">
+  <link rel="canonical" href="https://dotbss.dev/">
+  <link rel="alternate" hreflang="pl" href="https://dotbss.dev/">
+  <link rel="alternate" hreflang="en" href="https://dotbss.dev/en/">
+  <link rel="alternate" hreflang="x-default" href="https://dotbss.dev/">
+  <meta name="theme-color" content="#0B0F12">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content=".bss | DOTBSS">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:url" content="https://dotbss.dev/">
+  <meta property="og:title" content="Firmware i elektronika dla urządzeń IoT | .bss">
+  <meta property="og:description" content="Systemy wbudowane: firmware dla STM32, nRF i ESP32, łączność LTE-M, NB-IoT, GSM i BLE, projektowanie PCB.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label=".bss, strona główna"><span class="logo-dot">.</span>bss</a>
+
+      <nav class="nav" id="site-nav" aria-label="Główna">
+        <ul class="nav-list">
+          <li><a href="#services">Usługi</a></li>
+          <li><a href="#stack">Technologie</a></li>
+          <li><a href="#process">Proces</a></li>
+        </ul>
+      </nav>
+
+      <div class="lang" aria-label="Język">
+        <a href="/" lang="pl" aria-current="true">PL</a>
+        <span aria-hidden="true">/</span>
+        <a href="/en/" lang="en" hreflang="en" data-lang-switch>EN</a>
+      </div>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otwórz menu">
+        <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+    <div class="bg-code" aria-hidden="true"><pre><span class="ld">    *(.RamFunc*)       <span class="c">/* .RamFunc* sections */</span>
+
+    _edata = .;        <span class="c">/* define a global symbol at data end */</span>
+  } &gt;RAM AT&gt; FLASH
+
+  <span class="c">/* Uninitialized data section into "RAM" Ram type memory */</span></span><span class="ld ld-bss">  <b class="bss-name">.bss</b> :
+  {
+    <span class="c">/* This is used by the startup in order to initialize the .bss section */</span>
+    _sbss = .;         <span class="c">/* define a global symbol at bss start */</span>
+    __bss_start__ = _sbss;
+    *(.bss)
+    *(.bss*)
+    *(COMMON)
+
+    _ebss = .;         <span class="c">/* define a global symbol at bss end */</span>
+    __bss_end__ = _ebss;
+  } &gt;RAM</span><span class="ld">
+  <span class="c">/* User_heap_stack section, used to check that there is enough "RAM" Ram type memory left */</span>
+  ._user_heap_stack :
+  {
+    . = ALIGN(8);
+    PROVIDE ( end = . );
+    PROVIDE ( _end = . );
+    . = . + _Min_Heap_Size;
+    . = . + _Min_Stack_Size;
+    . = ALIGN(8);
+  } &gt;RAM
+
+  <span class="c">/* Remove information from the compiler libraries */</span>
+  /DISCARD/ :
+  {
+    libc.a ( * )
+    libm.a ( * )
+    libgcc.a ( * )
+  }
+
+  .ARM.attributes 0 : { *(.ARM.attributes) }
+}
+
+
+<span class="c">/* Sections */</span>
+SECTIONS
+{
+  <span class="c">/* The startup code into "FLASH" Rom type memory */</span>
+  .isr_vector :
+  {
+    KEEP(*(.isr_vector)) <span class="c">/* Startup code */</span>
+  } &gt;FLASH
+
+  <span class="c">/* The program code and other data into "FLASH" Rom type memory */</span>
+  .text :
+  {
+    *(.text)           <span class="c">/* .text sections (code) */</span>
+    *(.text*)          <span class="c">/* .text* sections (code) */</span>
+    *(.glue_7)         <span class="c">/* glue arm to thumb code */</span>
+    *(.glue_7t)        <span class="c">/* glue thumb to arm code */</span>
+    *(.eh_frame)
+
+    KEEP (*(.init))
+    KEEP (*(.fini))
+
+    _etext = .;        <span class="c">/* define a global symbols at end of code */</span>
+  } &gt;FLASH
+
+  <span class="c">/* Constant data into "FLASH" Rom type memory */</span>
+  .rodata :
+  {
+    *(.rodata)         <span class="c">/* .rodata sections (constants, strings, etc.) */</span>
+    *(.rodata*)        <span class="c">/* .rodata* sections (constants, strings, etc.) */</span>
+  } &gt;FLASH
+
+  .ARM.extab (READONLY) :
+  {
+    *(.ARM.extab* .gnu.linkonce.armextab.*)
+  } &gt;FLASH
+
+  .ARM (READONLY) :
+  {
+    __exidx_start = .;
+    *(.ARM.exidx*)
+    __exidx_end = .;
+  } &gt;FLASH
+
+  .preinit_array (READONLY) :
+  {
+    PROVIDE_HIDDEN (__preinit_array_start = .);
+    KEEP (*(.preinit_array*))
+    PROVIDE_HIDDEN (__preinit_array_end = .);
+  } &gt;FLASH
+
+  .init_array (READONLY) :
+  {
+    PROVIDE_HIDDEN (__init_array_start = .);
+    KEEP (*(SORT(.init_array.*)))
+    KEEP (*(.init_array*))
+    PROVIDE_HIDDEN (__init_array_end = .);
+  } &gt;FLASH
+
+  .fini_array (READONLY) :
+  {
+    PROVIDE_HIDDEN (__fini_array_start = .);
+    KEEP (*(SORT(.fini_array.*)))
+    KEEP (*(.fini_array*))
+    PROVIDE_HIDDEN (__fini_array_end = .);
+  } &gt;FLASH
+
+  <span class="c">/* Used by the startup to initialize data */</span>
+  _sidata = LOADADDR(.data);
+
+  <span class="c">/* Initialized data sections into "RAM" Ram type memory */</span>
+  .data :
+  {
+    _sdata = .;        <span class="c">/* create a global symbol at data start */</span>
+    *(.data)           <span class="c">/* .data sections */</span>
+    *(.data*)          <span class="c">/* .data* sections */</span>
+    *(.RamFunc)        <span class="c">/* .RamFunc sections */</span>
+    *(.RamFunc*)       <span class="c">/* .RamFunc* sections */</span>
+
+    _edata = .;        <span class="c">/* define a global symbol at data end */</span>
+  } &gt;RAM AT&gt; FLASH
+
+  <span class="c">/* Uninitialized data section into "RAM" Ram type memory */</span></span></pre></div>
+      <div class="container hero-grid">
+        <div>
+          <span class="label">Firmware · IoT · PCB</span>
+          <h1 id="hero-title">Firmware i elektronika dla urządzeń IoT</h1>
+          <p class="hero-lead">Tworzymy systemy wbudowane. Przejmujemy istniejące projekty, rozwijamy nowe urządzenia i przygotowujemy prototypy do pierwszej serii. Możemy zająć się całym projektem albo jego wybraną częścią.</p>
+          <div class="hero-actions">
+            <a class="link-arrow" href="#services">Zobacz usługi</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TYPICAL JOBS -->
+    <section class="section" id="cases" aria-labelledby="cases-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="label"><span class="hex">0x10</span> // Przykładowe zlecenia</span>
+          <h2 id="cases-title">W czym możemy pomóc</h2>
+        </div>
+        <ul class="jobs">
+          <li><span class="num">01</span><div><strong>Migracja z 2G na LTE-M lub NB-IoT</strong><span class="desc">Dobieramy modem i dostosowujemy firmware oraz komunikację z serwerem.</span></div></li>
+          <li><span class="num">02</span><div><strong>Wydłużenie czasu pracy na baterii</strong><span class="desc">Mierzymy pobór prądu w różnych trybach pracy urządzenia. Na tej podstawie dobieramy zmiany w sprzęcie lub firmware.</span></div></li>
+          <li><span class="num">03</span><div><strong>Zdalne aktualizacje firmware (FOTA)</strong><span class="desc">Wdrażamy zdalne aktualizacje z weryfikacją podpisu i możliwością powrotu do poprzedniej wersji.</span></div></li>
+          <li><span class="num">04</span><div><strong>Przejęcie istniejącego firmware</strong><span class="desc">Zaczynamy od przeglądu kodu. Uzupełniamy dokumentację i rozwijamy firmware zgodnie z potrzebami projektu.</span></div></li>
+          <li><span class="num">05</span><div><strong>Od prototypu do pierwszej serii</strong><span class="desc">Wprowadzamy poprawki pod produkcję oraz przygotowujemy testy i proces programowania płytek w serii.</span></div></li>
+          <li><span class="num">06</span><div><strong>Projekt nowego urządzenia</strong><span class="desc">Ustalamy wymagania, projektujemy schemat i PCB, piszemy firmware i uruchamiamy prototyp.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="section" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="label"><span class="hex">0x20</span> // Usługi</span>
+          <h2 id="services-title">Co robimy</h2>
+          <p>Od schematu i PCB po firmware i komunikację z serwerem.</p>
+        </div>
+
+        <ul class="cards">
+          <li class="card">
+            <h3>Firmware dla mikrokontrolerów</h3>
+            <p>Piszemy firmware do urządzeń pracujących bez stałego nadzoru, z uwzględnieniem ograniczeń energetycznych i aktualizacji w terenie.</p>
+            <ul>
+              <li>sterowniki peryferiów i BSP</li>
+              <li>FreeRTOS, Zephyr, bare metal</li>
+              <li>bootloader i aktualizacje FOTA</li>
+              <li>optymalizacja poboru energii</li>
+            </ul>
+          </li>
+          <li class="card">
+            <h3>Łączność i IoT</h3>
+            <p>Integrujemy łączność komórkową, BLE i Wi-Fi oraz wdrażamy komunikację urządzeń z serwerem.</p>
+            <ul>
+              <li>LTE-M, NB-IoT, GSM/GPRS</li>
+              <li>moduły SIMCom i Quectel</li>
+              <li>BLE (nRF52) i Wi-Fi (ESP32)</li>
+              <li>MQTT, CoAP, HTTP(S), TLS</li>
+            </ul>
+          </li>
+          <li class="card">
+            <h3>Projektowanie PCB</h3>
+            <p>Projektujemy elektronikę od schematu po komplet plików produkcyjnych.</p>
+            <ul>
+              <li>schematy i dobór komponentów</li>
+              <li>layout PCB, w tym tory RF i zasilanie</li>
+              <li>zasilanie bateryjne i ładowanie</li>
+              <li>Gerber, BOM, pick&amp;place, DFM</li>
+            </ul>
+          </li>
+          <li class="card">
+            <h3>Prototyp i uruchomienie</h3>
+            <p>Uruchamiamy prototypy, sprawdzamy działanie sprzętu i mierzymy pobór prądu.</p>
+            <ul>
+              <li>uruchomienie i debug sprzętu</li>
+              <li>pomiary poboru prądu</li>
+              <li>firmware testowy i przygotowanie programowania seryjnego</li>
+              <li>dokumentacja techniczna</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section class="section" id="stack" aria-labelledby="stack-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="label"><span class="hex">0x30</span> // Technologie</span>
+          <h2 id="stack-title">Platformy i narzędzia</h2>
+        </div>
+        <dl class="stack">
+          <div>
+            <dt class="label">MCU / SoC</dt>
+            <dd>STM32</dd>
+            <dd>nRF52 / nRF53 / nRF91</dd>
+            <dd>ESP32 / ESP32-S3 / ESP32-C3</dd>
+          </div>
+          <div>
+            <dt class="label">Łączność i pozycjonowanie</dt>
+            <dd>SIMCom</dd>
+            <dd>Quectel</dd>
+            <dd>LTE-M / NB-IoT / GSM</dd>
+            <dd>BLE / Wi-Fi / GNSS</dd>
+          </div>
+          <div>
+            <dt class="label">RTOS / SDK</dt>
+            <dd>FreeRTOS</dd>
+            <dd>Zephyr / nRF Connect SDK</dd>
+            <dd>ESP-IDF</dd>
+            <dd>STM32Cube HAL / LL</dd>
+          </div>
+          <div>
+            <dt class="label">Narzędzia</dt>
+            <dd>C / C++ / CMake</dd>
+            <dd>KiCad</dd>
+            <dd>Git / CI</dd>
+            <dd>oscyloskop, analizator logiczny</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="section" id="process" aria-labelledby="process-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="label"><span class="hex">0x40</span> // Proces</span>
+          <h2 id="process-title">Jak pracujemy</h2>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">01</span>
+            <h3>Rozmowa</h3>
+            <p>Poznajemy urządzenie, jego etap i ograniczenia: koszt, zasilanie, terminy.</p>
+            <p class="deliver"><span>→</span> wstępna ocena wykonalności</p>
+          </li>
+          <li class="step">
+            <span class="step-num">02</span>
+            <h3>Zakres i wycena</h3>
+            <p>Rozpisujemy prace na etapy z jasnym kryterium odbioru każdego z nich.</p>
+            <p class="deliver"><span>→</span> wycena i zakres na piśmie</p>
+          </li>
+          <li class="step">
+            <span class="step-num">03</span>
+            <h3>Realizacja</h3>
+            <p>Pracujemy iteracyjnie i regularnie pokazujemy działające wersje.</p>
+            <p class="deliver"><span>→</span> wgląd w repozytorium i postępy</p>
+          </li>
+          <li class="step">
+            <span class="step-num">04</span>
+            <h3>Przekazanie</h3>
+            <p>Po zakończeniu prac przekazujemy uzgodniony kod, dokumentację i pliki produkcyjne.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="label"><span class="hex">0x50</span> // FAQ</span>
+          <h2 id="faq-title">Częste pytania</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Kto ma prawa do kodu i projektu?</summary>
+            <div class="answer"><p>Po rozliczeniu przekazujemy prawa do kodu, dokumentacji i plików PCB powstałych w ramach zlecenia. Biblioteki zewnętrzne, np. SDK producentów układów i komponenty open source, pozostają na swoich licencjach. Dokładne warunki zapisujemy w umowie.</p></div>
+          </details>
+          <details>
+            <summary>Czy podpisujecie NDA?</summary>
+            <div class="answer"><p>Tak. Możemy podpisać umowę o zachowaniu poufności, zanim przekażą nam Państwo szczegóły projektu.</p></div>
+          </details>
+          <details>
+            <summary>Jak wyceniane są prace?</summary>
+            <div class="answer"><p>Przy jasno określonym zakresie podajemy cenę za projekt lub za etap. Przy pracach rozwojowych i wsparciu rozliczamy się za czas pracy.</p></div>
+          </details>
+          <details>
+            <summary>Czy współpraca odbywa się zdalnie?</summary>
+            <div class="answer"><p>Tak. Prototypy i płytki testowe wymieniamy kurierem, a postępy omawiamy na regularnych spotkaniach online.</p></div>
+          </details>
+          <details>
+            <summary>Czy przejmujecie istniejące projekty?</summary>
+            <div class="answer"><p>Tak. Zaczynamy od przeglądu dostępnego kodu i dokumentacji, po którym przedstawiamy listę problemów i propozycję dalszych kroków.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-company">
+        <strong>DOTBSS WOJCIECH LEJKOWSKI</strong><br>
+        NIP 8411658484 · REGON 546395518<br>
+        <a href="mailto:kontakt@dotbss.dev">kontakt@dotbss.dev</a>
+      </div>
+      <ul class="footer-links">
+        <li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
+        <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+      </ul>
+      <p class="footer-copy">© <span id="year">2026</span> DOTBSS<script>document.getElementById("year").textContent = new Date().getFullYear();</script></p>
+    </div>
+  </footer>
+</body>
+</html>
